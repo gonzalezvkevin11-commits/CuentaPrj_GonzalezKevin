@@ -1,0 +1,181 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+
+
+
+
+public class PrincipalCuenta {
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    List<Cuenta> cuentas = new ArrayList<>();
+    int actual = -1;
+        
+    System.out.println("======================================");
+    System.out.println("   CLI - Clase Cuenta");
+    System.out.println("======================================");
+        
+    boolean salir = false;
+    while (!salir) {
+      System.out.println("\nMenú principal");
+      System.out.println("1) Crear Cuenta");
+      System.out.println("2) Cambiar o agregar nombre del cuenta habiente");
+      System.out.println("3) Conocer la cantidad de Cuentas Creadas");
+      System.out.println("4) Listar Cuentas");
+      System.out.println("5) Selecionar cuenta actual");
+      System.out.println("6) Depositar");
+      System.out.println("7) Retirar");
+      System.out.println("8) Consultar saldo");
+      System.out.println("9) Consultar Estado (toString)");
+      System.out.println("0) Salir");
+      System.out.print("Opción: ");
+      String op = sc.nextLine().trim();
+            
+      switch (op) {
+        case "1": { // Crear Cuenta
+          System.out.print("Nombre del cuenta Habiente (Enter si desea agregarlo luego): ");
+          String nombre = sc.nextLine().trim();
+          System.out.print("Saldo: ");
+          String linea = sc.nextLine().trim();
+          Cuenta c;
+          double saldo; 
+          // Uso del manejo de excepciones fuera del if para utilizarlo en ambos constructores.
+          try {
+            saldo = Double.parseDouble(linea); 
+          } catch (NumberFormatException e) {
+            System.out.println("Número inválido, se le asignará 0.0 a su cuenta");
+            saldo = 0.0; 
+          }
+
+          if (nombre.isEmpty()) {
+            // Uso del constructor que recibe un solo parámetro
+            c = new Cuenta(saldo);
+            System.out.println("Recuerde agregar el nombre del cuenta habiente");
+          } else {
+            // Uso del constructor que recibe ambos parámetros
+            c = new Cuenta(nombre, saldo);
+          }
+          cuentas.add(c);
+          actual = cuentas.size() - 1;
+          System.out.println("Cuenta creada y seleccionada (índice " + actual + ").");
+          break;
+        }
+        case "2": { 
+          if (actual < 0 || cuentas.isEmpty()) {
+            System.out.println("Debe crear una cuenta primero.");
+            break;
+          }
+          System.out.print("Nombre del cuenta habiente: ");
+          String nombre = sc.nextLine().trim();
+          cuentas.get(actual).setNombreCuentaHabiente(nombre);
+          System.out.println("Nombre agregado o actualizado con éxito");
+          break;
+        }
+        case "3": { 
+          if (actual < 0 || cuentas.isEmpty()) {
+            System.out.println("Debe crear una cuenta primero.");
+            break;
+          }
+          System.out.println(Cuenta.getCantCuentasCreadas());
+          break;
+        }
+        case "4": { 
+          if (cuentas.isEmpty()) {
+            System.out.println("No hay cuentas creadas.");
+          } else {
+            System.out.println("Índice | Código | Saldo");
+            for (int i = 0; i < cuentas.size(); i++) {
+              Cuenta c = cuentas.get(i);
+              System.out.printf("  %d    | %s | %.2f%n",
+                i,
+                c.getCodCuenta(),
+                c.getSaldo());
+            }
+          }
+          break;
+        }
+        case "5": { 
+          if (cuentas.isEmpty()) {
+            System.out.println("Cree una cuenta primero.");
+            break;
+          }
+          System.out.print("Índice de la cuenta a seleccionar: ");
+          String idxS = sc.nextLine().trim();
+          try {
+            int idx = Integer.parseInt(idxS);
+            if (idx >= 0 && idx < cuentas.size()) {
+              actual = idx;
+              System.out.println("Cuenta índice " + actual + " seleccionado.");
+            } else {
+              System.out.println("Índice fuera de rango.");
+            }
+            } catch (NumberFormatException e) {
+              System.out.println("Índice inválido.");
+            }
+          break;
+        }
+        case "6": { //Depositar saldo
+          if (actual < 0 || cuentas.isEmpty()) {
+            System.out.println("Debe crear y seleccionar una cuenta primero.");
+            break;
+          }
+          System.out.print("Monto a depositar: ");
+          String s = sc.nextLine().trim();
+          double u;
+          try {
+            u = Double.parseDouble(s);
+          } catch (NumberFormatException e) {
+            System.out.println("Número inválido, no se depositó.");
+            break;
+          }
+          cuentas.get(actual).depositar(u);
+          System.out.printf("Saldo actual: %.2f%n", cuentas.get(actual).getSaldo());
+          break;
+        }
+        case "7": { //Retirar saldo
+          if (actual < 0 || cuentas.isEmpty()) {
+            System.out.println("Debe crear y seleccionar una cuenta primero.");
+            break;
+          }
+          System.out.print("Monto a retirar: ");
+          String s = sc.nextLine().trim();
+          double u;
+          try {
+            u = Double.parseDouble(s);
+          } catch (NumberFormatException e) {
+            System.out.println("Número inválido, no se retiró.");
+            break;
+          }
+          cuentas.get(actual).retirar(u);
+          System.out.printf("Saldo actual: %.2f%n", cuentas.get(actual).getSaldo());
+          break;
+        }
+        case "8": { // Imprimir el saldo actual
+          if (actual < 0 || cuentas.isEmpty()) {
+            System.out.println("Debe crear y seleccionar una cuenta primero.");
+            break;
+          }
+          System.out.printf("Saldo: %.2f%n", cuentas.get(actual).getSaldo());
+          break;
+        }
+        case "9": { // toString
+          if (actual < 0 || cuentas.isEmpty()) {
+            System.out.println("Debe crear y seleccionar una cuenta primero.");
+            break;
+          }
+          System.out.println(cuentas.get(actual).toString());
+          break;
+        }
+        case "0": {
+          salir = true;
+          System.out.println("¡Hasta luego!");
+          break;
+        }
+        default:
+          System.out.println("Opción inválida.");
+        }          
+      }
+    sc.close();
+  }
+}
